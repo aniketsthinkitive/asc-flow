@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASC Colonoscopy Workflow — Clinical Operations Map</title>
+<meta name="description" content="End-to-end ambulatory surgery center colonoscopy workflow: high-level process map, role-based swimlanes, and expanded procedure room detail.">
+
+<!-- Permitted external libraries -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   1. DESIGN TOKENS
+   ============================================================ */
+:root{
+  --ink:#0B1F33; --ink-2:#33506C; --muted:#6C8399;
+  --line:#D9E3EE; --line-2:#BACADB;
+  --surface:#FFFFFF; --surface-2:#F5F8FC; --canvas:#ECF1F7;
+
+  --blue:#1668B5; --blue-d:#0C4C87; --blue-l:#E4EEF9;
+  --green:#0E8A62; --green-l:#E0F2EA;
+  --amber:#B26A00; --amber-l:#FBEEDA;
+  --red:#B3261E;   --red-l:#FAE6E4;
+  --violet:#5B4CB0;--violet-l:#EAE7F8;
+  --teal:#0E7C8A;  --teal-l:#DFF1F3;
+  --navy:#1D3E73;  --navy-l:#E5EAF4;
+  --slate:#526B84; --slate-l:#E8EDF3;
+
+  --lane-patient:var(--blue);
+  --lane-frontdesk:var(--teal);
+  --lane-billing:var(--amber);
+  --lane-nurse:var(--green);
+  --lane-anesthesia:var(--violet);
+  --lane-physician:var(--navy);
+  --lane-system:var(--slate);
+
+  --r-sm:6px; --r-md:10px; --r-lg:16px;
+  --sh-1:0 1px 2px rgba(11,31,51,.06), 0 1px 3px rgba(11,31,51,.08);
+  --sh-2:0 4px 10px rgba(11,31,51,.08), 0 12px 28px rgba(11,31,51,.07);
+  --sh-3:0 10px 30px rgba(11,31,51,.16);
+
+  --col-w:272px;
+  --head-w:190px;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+/* ============================================================
+   2. BASE
+   ============================================================ */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:var(--sans); color:var(--ink);
+  background:var(--surface-2); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,h5{margin:0; font-weight:600; letter-spacing:-.01em}
+p{margin:0}
+ul{margin:0; padding:0; list-style:none}
+button{font-family:inherit}
+:focus-visible{outline:3px solid #7FB3E8; outline-offset:2px; border-radius:4px}
+.eyebrow{
+  font-family:var(--mono); font-size:11px; font-weight:500;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+}
+.shell{max-width:1800px; margin:0 auto; padding:0 20px 72px}
+
+/* ============================================================
+   3. MASTHEAD
+   ============================================================ */
+.masthead{
+  background:
+    radial-gradient(1100px 340px at 88% -60%, rgba(93,168,235,.30), transparent 62%),
+    linear-gradient(135deg,#0B2C4F 0%, #10406E 52%, #14548C 100%);
+  color:#fff; border-bottom:1px solid #0A2542;
+}
+.masthead__inner{max-width:1800px; margin:0 auto; padding:26px 20px 22px;
+  display:flex; flex-wrap:wrap; gap:24px; align-items:flex-end; justify-content:space-between}
+.brand{display:flex; gap:16px; align-items:flex-start}
+.brand__mark{
+  width:50px; height:50px; flex:none; border-radius:13px; display:grid; place-items:center;
+  background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.28);
+  font-size:21px; color:#CFE6FF;
+}
+.masthead .eyebrow{color:#9FC6EC}
+.brand h1{font-size:26px; line-height:1.2; margin-top:4px; letter-spacing:-.02em}
+.brand p{color:#BFD8F0; font-size:13.5px; margin-top:6px; max-width:62ch}
+.meta{display:flex; flex-wrap:wrap; gap:8px}
+.meta span{
+  font-family:var(--mono); font-size:11px; letter-spacing:.04em;
+  background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.20);
+  padding:6px 11px; border-radius:999px; color:#DCEBFA; white-space:nowrap;
+}
+.meta b{color:#fff; font-weight:600}
+
+/* ============================================================
+   4. TOOLBAR
+   ============================================================ */
+.toolbar{
+  position:sticky; top:0; z-index:60; background:rgba(255,255,255,.94);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line); box-shadow:var(--sh-1);
+}
+.toolbar__inner{
+  max-width:1800px; margin:0 auto; padding:9px 20px;
+  display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center;
+}
+.jump{display:flex; gap:4px; flex-wrap:wrap; margin-right:auto}
+.jump a{
+  font-size:13px; font-weight:500; color:var(--ink-2); text-decoration:none;
+  padding:7px 11px; border-radius:var(--r-sm); display:inline-flex; gap:7px; align-items:center;
+}
+.jump a:hover{background:var(--blue-l); color:var(--blue-d)}
+.jump a i{font-size:11px; color:var(--muted)}
+.jump a:hover i{color:var(--blue)}
+.ctrl-group{display:flex; align-items:center; gap:2px; background:var(--surface-2);
+  border:1px solid var(--line); border-radius:var(--r-md); padding:3px}
+.btn-ui{
+  border:0; background:transparent; color:var(--ink-2); font-size:13px; font-weight:500;
+  padding:7px 11px; border-radius:var(--r-sm); display:inline-flex; align-items:center; gap:7px;
+  cursor:pointer; transition:background .15s, color .15s; white-space:nowrap;
+}
+.btn-ui:hover{background:#fff; color:var(--blue-d); box-shadow:var(--sh-1)}
+.btn-ui.is-on{background:var(--blue); color:#fff; box-shadow:none}
+.btn-ui.is-on:hover{background:var(--blue-d); color:#fff}
+.btn-ui i{font-size:12px}
+.zoom-readout{font-family:var(--mono); font-size:12px; color:var(--ink-2); min-width:52px; text-align:center}
+
+/* ============================================================
+   5. SECTIONS
+   ============================================================ */
+.section{margin-top:34px}
+.section__head{display:flex; flex-wrap:wrap; gap:14px 20px; align-items:flex-end;
+  justify-content:space-between; padding-bottom:14px; border-bottom:2px solid var(--line)}
+.section__head h2{font-size:20px; display:flex; align-items:center; gap:11px}
+.section__num{
+  font-family:var(--mono); font-size:12px; font-weight:600; color:var(--blue);
+  background:var(--blue-l); border-radius:var(--r-sm); padding:4px 8px;
+}
+.section__head p{font-size:13.5px; color:var(--muted); margin-top:6px; max-width:78ch}
+.section__tools{display:flex; gap:8px; flex-wrap:wrap}
+
+/* ============================================================
+   6. SECTION 1 — HIGH-LEVEL FLOW
+   ============================================================ */
+.hl{display:grid; grid-template-columns:212px minmax(0,1fr); gap:0; margin-top:26px}
+.hl__phases{position:relative; padding-right:22px}
+.phase{
+  position:sticky; top:74px; border-right:3px solid var(--line);
+  padding:0 18px 0 0; margin-bottom:0;
+}
+.phase__box{
+  background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--c,var(--blue));
+  border-radius:var(--r-md); padding:12px 14px; box-shadow:var(--sh-1); margin-bottom:10px;
+}
+.phase__box h4{font-size:13.5px}
+.phase__box span{font-family:var(--mono); font-size:10.5px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
+.phase__box p{font-size:12px; color:var(--muted); margin-top:5px}
+.hl__flow{max-width:640px; margin:0 auto; width:100%}
+.step{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--sh-1); padding:15px 18px; display:grid;
+  grid-template-columns:44px minmax(0,1fr) auto; gap:14px; align-items:center;
+  transition:box-shadow .2s, transform .2s, border-color .2s;
+}
+.step:hover{box-shadow:var(--sh-2); transform:translateY(-1px); border-color:var(--line-2)}
+.step__icon{
+  width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
+  background:var(--c-l,var(--blue-l)); color:var(--c,var(--blue)); font-size:17px;
+}
+.step__code{font-family:var(--mono); font-size:10.5px; color:var(--muted); letter-spacing:.1em}
+.step h4{font-size:15.5px; margin-top:2px}
+.step p{font-size:12.5px; color:var(--muted); margin-top:3px}
+.step__owner{
+  font-size:11px; font-weight:600; color:var(--c,var(--blue)); background:var(--c-l,var(--blue-l));
+  border-radius:999px; padding:5px 11px; white-space:nowrap;
+}
+.step--terminal{background:linear-gradient(180deg,#fff,var(--c-l,var(--green-l)));
+  border-color:var(--c,var(--green)); border-width:1.5px}
+.step--terminal h4{color:var(--c,var(--green))}
+.hl-arrow{display:block; margin:0 auto; color:var(--line-2)}
+.hl-arrow line{stroke:currentColor; stroke-width:2}
+.hl-arrow path{fill:currentColor}
+
+/* ============================================================
+   7. WORKSPACE (SWIMLANES)
+   ============================================================ */
+.workspace{
+  margin-top:22px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:var(--sh-2); overflow:hidden;
+}
+.workspace:fullscreen{border-radius:0; margin:0; height:100%}
+.workspace:fullscreen .scroller{max-height:calc(100vh - 52px)}
+.ws-bar{
+  display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between;
+  padding:10px 14px; background:var(--surface-2); border-bottom:1px solid var(--line);
+}
+.ws-bar__hint{font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:8px}
+.ws-bar__hint kbd{
+  font-family:var(--mono); font-size:11px; background:#fff; border:1px solid var(--line-2);
+  border-bottom-width:2px; border-radius:5px; padding:2px 6px; color:var(--ink-2);
+}
+.scroller{overflow:auto; max-height:80vh; background:var(--canvas);
+  background-image:radial-gradient(var(--line-2) 1px, transparent 1px); background-size:22px 22px}
+.sizer{position:relative}
+.scale{transform-origin:0 0; will-change:transform}
+.canvas{position:relative; width:max-content; min-width:100%; padding-bottom:18px}
+
+/* --- stage ruler --- */
+.ruler{display:flex; position:relative; z-index:30; will-change:transform}
+.ruler__corner{
+  width:var(--head-w); flex:none; position:relative; z-index:2;
+  background:#0F3C67; color:#fff; padding:12px 14px; border-right:1px solid #0A2A4A;
+}
+.ruler__corner span{font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:#9FC6EC}
+.ruler__corner h3{font-size:13px; margin-top:3px}
+.stage{
+  width:var(--col-w); flex:none; padding:11px 14px; background:#144A7C; color:#fff;
+  border-right:1px solid rgba(255,255,255,.14);
+}
+.stage b{display:block; font-size:12.5px; font-weight:600; margin-top:3px; letter-spacing:-.01em}
+.stage span{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:#A8CDEE}
+.stage--intra{background:#0E4269}
+
+/* --- lanes --- */
+.lane{display:flex; border-bottom:1px solid var(--line-2); position:relative}
+.lane:last-child{border-bottom:0}
+.lane:nth-child(even) .lane__body{background:rgba(255,255,255,.42)}
+.lane__head{
+  width:var(--head-w); flex:none; position:relative; z-index:25; will-change:transform;
+  background:var(--surface); border-right:1px solid var(--line-2);
+  border-left:5px solid var(--c); padding:16px 14px; box-shadow:6px 0 14px -10px rgba(11,31,51,.5);
+}
+.lane__head h3{font-size:14px; color:var(--c); display:flex; align-items:center; gap:9px}
+.lane__head h3 i{font-size:13px}
+.lane__head span{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--muted);
+  display:block; margin-top:6px}
+.lane__head em{display:block; font-style:normal; font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.45}
+.lane__body{display:flex; flex:1; position:relative}
+.cell{width:var(--col-w); flex:none; padding:20px 16px; display:flex; flex-direction:column; gap:26px;
+  border-right:1px dashed rgba(140,165,190,.45)}
+
+/* --- nodes --- */
+.node{
+  position:relative; z-index:6; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-md); box-shadow:var(--sh-1); border-top:3px solid var(--c,var(--blue));
+  transition:box-shadow .18s, transform .18s, opacity .18s;
+}
+.node:hover{box-shadow:var(--sh-2); transform:translateY(-2px)}
+.node__head{display:flex; gap:10px; align-items:flex-start; padding:11px 12px}
+.node__icon{
+  width:28px; height:28px; flex:none; border-radius:8px; display:grid; place-items:center;
+  background:var(--c-l,var(--blue-l)); color:var(--c,var(--blue)); font-size:12px;
+}
+.node__title{font-size:13.2px; line-height:1.35; letter-spacing:-.005em}
+.node__tag{
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--c,var(--blue)); display:block; margin-bottom:3px;
+}
+.node__toggle{
+  width:100%; border:0; border-top:1px solid var(--line); background:transparent; cursor:pointer;
+  font-size:11px; color:var(--muted); padding:6px 12px; display:flex; align-items:center;
+  justify-content:space-between; border-radius:0 0 var(--r-md) var(--r-md);
+}
+.node__toggle:hover{background:var(--surface-2); color:var(--ink-2)}
+.node__toggle i{transition:transform .2s}
+.node.is-closed .node__toggle i{transform:rotate(-90deg)}
+.node.is-closed .node__list{display:none}
+.node__list{padding:2px 12px 11px; border-top:1px solid var(--line); margin-top:-1px}
+.node__list li{
+  font-size:11.8px; color:var(--ink-2); padding:3.5px 0 3.5px 15px; position:relative; line-height:1.4;
+}
+.node__list li::before{
+  content:""; position:absolute; left:2px; top:9px; width:5px; height:5px; border-radius:1.5px;
+  background:var(--c,var(--blue)); opacity:.55;
+}
+/* node variants */
+.node--process{--c:var(--blue); --c-l:var(--blue-l)}
+.node--start,.node--success{--c:var(--green); --c-l:var(--green-l)}
+.node--alert,.node--safety{--c:var(--red); --c-l:var(--red-l)}
+.node--system{--c:var(--slate); --c-l:var(--slate-l)}
+.node--end{--c:var(--navy); --c-l:var(--navy-l)}
+.node--start,.node--end{border-radius:26px; text-align:left}
+.node--start .node__head,.node--end .node__head{padding:13px 16px}
+.node--safety{background:linear-gradient(180deg,#fff,var(--red-l)); border-color:#EFC5C1}
+.node--system{border-style:dashed}
+
+/* diamonds */
+.node--decision{
+  border:0; box-shadow:none; background:transparent; min-height:126px;
+  display:grid; place-items:center; --c:var(--amber); --c-l:var(--amber-l);
+}
+.node--decision:hover{transform:none}
+.diamond{
+  width:100%; max-width:236px; aspect-ratio:1.55/1; position:relative; display:grid; place-items:center;
+  filter:drop-shadow(0 4px 8px rgba(11,31,51,.14));
+}
+.diamond::before{
+  content:""; position:absolute; inset:0; background:#fff; border:0;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  box-shadow:inset 0 0 0 2px var(--amber);
+}
+.diamond::after{
+  content:""; position:absolute; inset:0; background:var(--amber-l);
+  clip-path:polygon(50% 5%,95.5% 50%,50% 95%,4.5% 50%); z-index:0;
+}
+.diamond span{
+  position:relative; z-index:1; font-size:11.8px; font-weight:600; color:#8A5200;
+  text-align:center; padding:0 34px; line-height:1.28;
+}
+.diamond i{position:relative; z-index:1; display:block; text-align:center; color:var(--amber);
+  font-size:12px; margin-bottom:4px}
+
+/* --- connector layer --- */
+.wires{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; overflow:visible}
+.wire{fill:none; stroke:#8CA5BE; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.wire--yes{stroke:var(--green)}
+.wire--no{stroke:var(--red)}
+.wire--sys{stroke:#93A7BC; stroke-dasharray:5 5; stroke-width:1.6}
+.wire--loop{stroke:var(--amber); stroke-dasharray:6 5}
+.wlabel rect{fill:#fff; stroke:var(--line-2); stroke-width:1}
+.wlabel text{font-family:var(--mono); font-size:10px; font-weight:500; fill:var(--ink-2);
+  dominant-baseline:middle; text-anchor:middle}
+.wlabel--yes rect{stroke:var(--green); fill:var(--green-l)} .wlabel--yes text{fill:#0A6B4C}
+.wlabel--no rect{stroke:var(--red); fill:var(--red-l)} .wlabel--no text{fill:#8E1E17}
+
+/* --- trace mode --- */
+.canvas.is-tracing .node{opacity:.26}
+.canvas.is-tracing .node.is-lit{opacity:1; box-shadow:0 0 0 3px rgba(22,104,181,.35), var(--sh-2)}
+.canvas.is-tracing .node.is-focus{opacity:1; box-shadow:0 0 0 4px rgba(22,104,181,.55), var(--sh-3)}
+.canvas.is-tracing .wire,.canvas.is-tracing .wlabel{opacity:.12}
+.canvas.is-tracing .wire.is-lit{opacity:1; stroke-width:2.8}
+.canvas.is-tracing .wlabel.is-lit{opacity:1}
+
+/* ============================================================
+   8. SECTION 3 — PROCEDURE ROOM DETAIL
+   ============================================================ */
+.proc{margin-top:24px; position:relative}
+.pphase{
+  display:grid; grid-template-columns:150px minmax(0,1fr); gap:20px; position:relative;
+  padding-bottom:26px;
+}
+.pphase::before{content:""; position:absolute; left:69px; top:44px; bottom:-4px; width:2px;
+  background:linear-gradient(180deg,var(--line-2),var(--line)); }
+.pphase:last-child::before{display:none}
+.pphase__rail{position:relative}
+.pphase__dot{
+  width:38px; height:38px; border-radius:50%; background:#fff; border:2px solid var(--c,var(--blue));
+  color:var(--c,var(--blue)); display:grid; place-items:center; margin-left:51px; box-shadow:var(--sh-1);
+  font-size:14px;
+}
+.pphase__meta{margin-top:10px; text-align:left}
+.pphase__meta span{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--muted); display:block}
+.pphase__meta b{font-size:12.5px; color:var(--c,var(--blue)); display:block; margin-top:3px}
+.pcard{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--sh-1); overflow:hidden;
+}
+.pcard__head{
+  padding:14px 18px; border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,var(--c-l,var(--blue-l)),transparent 78%);
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+}
+.pcard__head h4{font-size:15px; display:flex; align-items:center; gap:10px}
+.pcard__head h4 i{color:var(--c,var(--blue))}
+.pcard__role{font-size:11px; font-weight:600; color:#fff; background:var(--c,var(--blue));
+  border-radius:999px; padding:4px 11px}
+.pcard__body{padding:16px 18px; display:grid; gap:16px;
+  grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.pgroup h5{font-size:12px; color:var(--ink-2); display:flex; align-items:center; gap:8px;
+  padding-bottom:7px; border-bottom:1px dashed var(--line-2); margin-bottom:8px}
+.pgroup h5 i{font-size:11px; color:var(--c,var(--blue))}
+.pgroup li{font-size:12.5px; color:var(--ink-2); padding:3.5px 0 3.5px 20px; position:relative}
+.pgroup li::before{
+  content:"\f00c"; font-family:"Font Awesome 6 Free"; font-weight:900; font-size:8.5px;
+  position:absolute; left:0; top:6px; color:var(--c,var(--blue)); opacity:.6;
+}
+.pgroup--check li::before{content:"\f0c8"; opacity:.45}
+.pnote{
+  grid-column:1/-1; font-size:12.5px; color:var(--ink-2); background:var(--surface-2);
+  border-left:3px solid var(--c,var(--blue)); border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:10px 14px; display:flex; gap:10px;
+}
+.pnote i{color:var(--c,var(--blue)); margin-top:2px}
+.pcard--gate{--c:var(--amber); --c-l:var(--amber-l)}
+.pcard--safety{--c:var(--red); --c-l:var(--red-l)}
+.branch{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin-top:4px}
+.branch__opt{border:1px solid var(--line); border-radius:var(--r-md); padding:12px 14px; background:#fff}
+.branch__opt--yes{border-color:#F0C08C; background:linear-gradient(180deg,#fff,var(--amber-l))}
+.branch__opt--no{border-color:#A9DCC7; background:linear-gradient(180deg,#fff,var(--green-l))}
+.branch__opt h6{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 6px}
+.branch__opt p{font-size:12.5px; color:var(--ink-2)}
+
+/* ============================================================
+   9. LEGEND
+   ============================================================ */
+.legend{
+  margin-top:24px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:var(--sh-1); padding:20px 22px;
+  display:grid; gap:24px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+}
+.legend h4{font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted);
+  padding-bottom:9px; border-bottom:1px solid var(--line); margin-bottom:12px}
+.lg{display:flex; align-items:center; gap:11px; font-size:12.8px; color:var(--ink-2); padding:5px 0}
+.lg__swatch{width:34px; height:22px; border-radius:6px; flex:none; border:1px solid var(--line);
+  border-top:3px solid var(--c); background:#fff}
+.lg__swatch--diamond{border:0; background:var(--amber-l); box-shadow:inset 0 0 0 1.5px var(--amber);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); border-radius:0}
+.lg__swatch--round{border-radius:999px}
+.lg__line{width:34px; height:0; border-top:2.5px solid var(--c); flex:none}
+.lg__line--dash{border-top-style:dashed}
+.lg__dot{width:11px; height:11px; border-radius:50%; background:var(--c); flex:none; margin-left:12px}
+
+/* ============================================================
+   10. FOOTER + UTIL
+   ============================================================ */
+.footnote{margin-top:34px; padding-top:18px; border-top:1px solid var(--line);
+  font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between}
+.toast{
+  position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); opacity:0;
+  background:var(--ink); color:#fff; font-size:13px; padding:11px 18px; border-radius:999px;
+  box-shadow:var(--sh-3); z-index:200; pointer-events:none; transition:opacity .25s, transform .25s;
+}
+.toast.is-on{opacity:1; transform:translate(-50%,0)}
+.is-hidden{display:none !important}
+
+/* ============================================================
+   11. RESPONSIVE
+   ============================================================ */
+@media (max-width:1080px){
+  .hl{grid-template-columns:1fr}
+  .hl__phases{display:flex; gap:10px; overflow-x:auto; padding:0 0 12px}
+  .phase{position:static; border-right:0; padding:0}
+  .phase__box{min-width:230px; margin-bottom:0}
+  .brand h1{font-size:22px}
+}
+@media (max-width:720px){
+  :root{--col-w:230px; --head-w:150px}
+  .shell{padding:0 12px 56px}
+  .masthead__inner{padding:20px 14px}
+  .jump{order:2; width:100%}
+  .toolbar__inner{padding:8px 12px}
+  .step{grid-template-columns:38px minmax(0,1fr); }
+  .step__owner{grid-column:2; justify-self:start}
+  .pphase{grid-template-columns:1fr; gap:12px}
+  .pphase::before{display:none}
+  .pphase__rail{display:flex; align-items:center; gap:14px}
+  .pphase__dot{margin-left:0}
+  .pphase__meta{margin-top:0}
+  .scroller{max-height:74vh}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important; animation:none !important; scroll-behavior:auto !important}
+}
+
+/* ============================================================
+   12. PRINT
+   ============================================================ */
+@page{size:A3 landscape; margin:10mm}
+@media print{
+  body{background:#fff; font-size:11px}
+  .toolbar,.ws-bar,.footnote .no-print,.toast{display:none !important}
+  .masthead{background:#0F3C67 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  .scroller{overflow:visible !important; max-height:none !important; background:#fff}
+  .scale{transform:none !important}
+  .sizer{width:auto !important; height:auto !important}
+  .workspace{box-shadow:none; border-color:var(--line-2)}
+  .node.is-closed .node__list{display:block !important}
+  .node__toggle{display:none}
+  .section{break-inside:avoid; page-break-inside:avoid}
+  #sec-swimlane,#sec-procedure,#sec-legend{break-before:page; page-break-before:always}
+  .step,.pcard,.node{box-shadow:none; break-inside:avoid; page-break-inside:avoid}
+  .lane__head{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== MASTHEAD ===================== -->
+<header class="masthead">
+  <div class="masthead__inner">
+    <div class="brand">
+      <div class="brand__mark"><i class="fa-solid fa-stethoscope"></i></div>
+      <div>
+        <div class="eyebrow">Ambulatory Surgery Center &middot; Gastroenterology Service Line</div>
+        <h1>Colonoscopy Workflow — Clinical Operations Map</h1>
+        <p>Scheduling through checkout, mapped by role and by stage. Every handoff, decision gate,
+           and documentation step in one reference for clinical, front office, and revenue cycle teams.</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span>Doc <b>ASC-GI-COLO-001</b></span>
+      <span>Version <b>4.2</b></span>
+      <span>Effective <b>Aug 2026</b></span>
+      <span>Review cycle <b>Annual</b></span>
+      <span>Owner <b>Clinical Operations</b></span>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== TOOLBAR ===================== -->
+<div class="toolbar no-print">
+  <div class="toolbar__inner">
+    <nav class="jump" aria-label="Jump to section">
+      <a href="#sec-highlevel"><i class="fa-solid fa-diagram-project"></i>High-level flow</a>
+      <a href="#sec-swimlane"><i class="fa-solid fa-table-columns"></i>Swimlanes</a>
+      <a href="#sec-procedure"><i class="fa-solid fa-notes-medical"></i>Procedure room</a>
+      <a href="#sec-legend"><i class="fa-solid fa-list-check"></i>Legend</a>
+    </nav>
+
+    <div class="ctrl-group" role="group" aria-label="Zoom">
+      <button class="btn-ui" id="zoomOut" title="Zoom out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+      <span class="zoom-readout" id="zoomVal">100%</span>
+      <button class="btn-ui" id="zoomIn" title="Zoom in"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+      <button class="btn-ui" id="zoomFit" title="Fit swimlanes to width"><i class="fa-solid fa-arrows-left-right-to-line"></i>Fit</button>
+      <button class="btn-ui" id="zoomReset" title="Reset zoom to 100%"><i class="fa-solid fa-rotate-left"></i></button>
+    </div>
+
+    <div class="ctrl-group" role="group" aria-label="Detail">
+      <button class="btn-ui" id="expandAll"><i class="fa-solid fa-square-plus"></i>Expand all</button>
+      <button class="btn-ui" id="collapseAll"><i class="fa-solid fa-square-minus"></i>Collapse all</button>
+    </div>
+
+    <div class="ctrl-group" role="group" aria-label="View and output">
+      <button class="btn-ui" id="fullBtn"><i class="fa-solid fa-expand"></i>Full screen</button>
+      <button class="btn-ui" id="pdfBtn"><i class="fa-regular fa-file-pdf"></i>Save as PDF</button>
+      <button class="btn-ui" id="printBtn"><i class="fa-solid fa-print"></i>Print</button>
+    </div>
+  </div>
+</div>
+
+<main class="shell">
+
+  <!-- ===================== SECTION 1 ===================== -->
+  <section class="section" id="sec-highlevel">
+    <div class="section__head">
+      <div>
+        <h2><span class="section__num">01</span> High-level workflow</h2>
+        <p>The twelve stages every colonoscopy case passes through, from the moment a patient asks for an
+           appointment to the moment they leave the center. Read top to bottom.</p>
+      </div>
+    </div>
+
+    <div class="hl">
+      <div class="hl__phases" id="phaseRail"></div>
+      <div class="hl__flow" id="hlFlow"></div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 2 ===================== -->
+  <section class="section" id="sec-swimlane">
+    <div class="section__head">
+      <div>
+        <h2><span class="section__num">02</span> Role-based swimlane workflow</h2>
+        <p>Seven lanes across twelve stages. Arrows cross lanes at every handoff; diamonds mark the
+           decision gates that can stop, hold, or reroute a case.</p>
+      </div>
+      <div class="section__tools">
+        <button class="btn-ui" id="traceBtn" style="border:1px solid var(--line); background:#fff">
+          <i class="fa-solid fa-route"></i>Trace path
+        </button>
+        <button class="btn-ui is-hidden" id="clearTrace" style="border:1px solid var(--line); background:#fff">
+          <i class="fa-solid fa-xmark"></i>Clear trace
+        </button>
+      </div>
+    </div>
+
+    <div class="workspace" id="workspace">
+      <div class="ws-bar no-print">
+        <div class="ws-bar__hint">
+          <i class="fa-solid fa-circle-info" style="color:var(--blue)"></i>
+          <span id="wsHint">Scroll sideways to move through the stages. Select a step to trace everything upstream and downstream of it.</span>
+        </div>
+        <div class="ws-bar__hint">
+          <kbd>Shift</kbd> + scroll to pan &nbsp;·&nbsp; <kbd>Esc</kbd> to clear a trace
+        </div>
+      </div>
+      <div class="scroller" id="scroller">
+        <div class="sizer" id="sizer">
+          <div class="scale" id="scale">
+            <div class="canvas" id="canvas">
+              <div class="ruler" id="ruler"></div>
+              <div id="lanes"></div>
+              <svg class="wires" id="wires" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 3 ===================== -->
+  <section class="section" id="sec-procedure">
+    <div class="section__head">
+      <div>
+        <h2><span class="section__num">03</span> Procedure room — expanded detail</h2>
+        <p>Stage 09 broken out phase by phase: room setup, the universal time-out, sedation, the endoscopic
+           procedure itself, documentation, and the handoff to recovery.</p>
+      </div>
+    </div>
+    <div class="proc" id="proc"></div>
+  </section>
+
+  <!-- ===================== LEGEND ===================== -->
+  <section class="section" id="sec-legend">
+    <div class="section__head">
+      <div>
+        <h2><span class="section__num">04</span> Legend</h2>
+        <p>Shapes, connectors, and lane colors used throughout this document.</p>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div>
+        <h4>Shapes</h4>
+        <div class="lg"><span class="lg__swatch lg__swatch--round" style="--c:var(--green)"></span> Start or end of the workflow</div>
+        <div class="lg"><span class="lg__swatch" style="--c:var(--blue)"></span> Process step performed by a person</div>
+        <div class="lg"><span class="lg__swatch lg__swatch--diamond"></span> Decision gate — the case can branch</div>
+        <div class="lg"><span class="lg__swatch" style="--c:var(--red); background:var(--red-l)"></span> Safety stop or exception handling</div>
+        <div class="lg"><span class="lg__swatch" style="--c:var(--slate); border-style:dashed"></span> Automated EHR / kiosk action</div>
+      </div>
+      <div>
+        <h4>Connectors</h4>
+        <div class="lg"><span class="lg__line" style="--c:#8CA5BE"></span> Standard sequence flow</div>
+        <div class="lg"><span class="lg__line" style="--c:var(--green)"></span> Decision outcome — Yes</div>
+        <div class="lg"><span class="lg__line" style="--c:var(--red)"></span> Decision outcome — No</div>
+        <div class="lg"><span class="lg__line lg__line--dash" style="--c:#93A7BC"></span> System record or notification</div>
+        <div class="lg"><span class="lg__line lg__line--dash" style="--c:var(--amber)"></span> Rework loop — case returns to an earlier step</div>
+      </div>
+      <div>
+        <h4>Lanes</h4>
+        <div class="lg"><span class="lg__dot" style="--c:var(--lane-patient)"></span> Patient</div>
+        <div class="lg"><span class="lg__dot" style="--c:var(--lane-frontdesk)"></span> Front desk</div>
+        <div class="lg"><span class="lg__dot" style="--c:var(--lane-billing)"></span> Billing</div>
+        <div class="lg"><span class="lg__dot" style="--c:var(--lane-nurse)"></span> Nurse</div>
+        <div class="lg"><span class="lg__dot" style="--c:var(--lane-anesthesia)"></span> Anesthesia provider</div>
+        <div class="lg"><span class="lg__dot" style="--c:var(--lane-physician)"></span> Physician</div>
+        <div class="lg"><span class="lg__dot" style="--c:var(--lane-system)"></span> System (EHR &amp; patient kiosk)</div>
+      </div>
+      <div>
+        <h4>Case status colors</h4>
+        <div class="lg"><span class="lg__dot" style="--c:var(--green)"></span> Cleared to proceed</div>
+        <div class="lg"><span class="lg__dot" style="--c:var(--amber)"></span> Awaiting a decision or authorization</div>
+        <div class="lg"><span class="lg__dot" style="--c:var(--red)"></span> Held — clinical or coverage issue</div>
+        <div class="lg"><span class="lg__dot" style="--c:var(--slate)"></span> System processing, no staff action</div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <span>Reference documentation only. Follow center policy, payer rules, and physician orders for individual cases.</span>
+      <span class="no-print">Built as a single self-contained HTML file — open it in Chrome, no server required.</span>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   DATA MODEL
+   ============================================================ */
+
+/* --- Section 1: high-level stages --- */
+const PHASES = [
+  {name:'Pre-procedure', code:'Phase A', desc:'Access, coverage, consent, and clinical clearance.', color:'var(--blue)'},
+  {name:'Intra-procedure', code:'Phase B', desc:'Sedation, endoscopy, specimens, documentation.', color:'var(--red)'},
+  {name:'Post-procedure', code:'Phase C', desc:'Recovery, discharge approval, and encounter close.', color:'var(--green)'}
+];
+
+const HIGH_LEVEL = [
+  {code:'',       title:'Start',    owner:'Case opens',  icon:'fa-play',            type:'start', desc:'A referral or patient request enters the center.'},
+  {code:'ST-01',  title:'Appointment scheduling', owner:'Front desk', icon:'fa-calendar-check', desc:'Register or update the patient, then book physician, date, room, and procedure.'},
+  {code:'ST-02',  title:'Insurance verification & prior authorization', owner:'Billing', icon:'fa-file-shield', desc:'Confirm eligibility and benefits; obtain authorization before the date is released.'},
+  {code:'ST-03',  title:'Patient check-in', owner:'Front desk', icon:'fa-id-card', desc:'Verify identity and coverage, collect the copay, and notify the nurse.'},
+  {code:'ST-04',  title:'Digital consent forms', owner:'Patient kiosk', icon:'fa-file-signature', desc:'Procedure consent, HIPAA notice, advance directives, and escort arrangement, signed on the kiosk.'},
+  {code:'ST-05',  title:'Nursing assessment', owner:'Nurse', icon:'fa-user-nurse', desc:'History, allergies, medications, NPO status, vitals, and IV access.'},
+  {code:'ST-06',  title:'Pre-anesthesia assessment', owner:'Anesthesia', icon:'fa-lungs', desc:'Airway exam, ASA classification, labs, sedation plan, and anesthesia consent.'},
+  {code:'ST-07',  title:'Procedure room', owner:'Care team', icon:'fa-hospital-user', type:'focus', desc:'Time-out, sedation, colonoscopy, specimens, and the procedure report.'},
+  {code:'ST-08',  title:'Recovery (PACU)', owner:'Nurse', icon:'fa-heart-pulse', desc:'Monitor vitals, pain, bleeding, and nausea until recovery criteria are met.'},
+  {code:'ST-09',  title:'Physician discharge', owner:'Physician', icon:'fa-user-doctor', desc:'Review results, give instructions and warning signs, sign the discharge.'},
+  {code:'ST-10',  title:'Checkout', owner:'Front desk', icon:'fa-receipt', desc:'Print reports, book follow-up, collect balance, close the encounter.'},
+  {code:'',       title:'End',      owner:'Case closed', icon:'fa-flag-checkered',   type:'end',   desc:'Patient leaves with an escort; charges post to the claim.'}
+];
+/* which phase each high-level step belongs to */
+const PHASE_SPAN = [0,0,0,0,0,0,0,1,2,2,2,2];
+
+/* --- Section 2: swimlane model --- */
+const STAGES = [
+  {code:'ST-01', label:'Appointment request'},
+  {code:'ST-01', label:'Registration'},
+  {code:'ST-02', label:'Insurance & authorization'},
+  {code:'ST-02', label:'Scheduling & reminders'},
+  {code:'ST-03', label:'Arrival & check-in'},
+  {code:'ST-04', label:'Digital consent'},
+  {code:'ST-05', label:'Nursing assessment'},
+  {code:'ST-06', label:'Pre-anesthesia'},
+  {code:'ST-07', label:'Procedure', intra:true},
+  {code:'ST-08', label:'Recovery (PACU)'},
+  {code:'ST-09', label:'Discharge'},
+  {code:'ST-10', label:'Checkout'}
+];
+
+const LANES = [
+  {id:'patient',    name:'Patient',    icon:'fa-person',       note:'Arrives with photo ID, insurance card, and a responsible adult.'},
+  {id:'frontdesk',  name:'Front desk', icon:'fa-desktop',      note:'Owns registration, scheduling, check-in, and checkout.'},
+  {id:'billing',    name:'Billing',    icon:'fa-file-invoice-dollar', note:'Clears coverage before the date is confirmed.'},
+  {id:'nurse',      name:'Nurse',      icon:'fa-user-nurse',   note:'Pre-op assessment, room readiness, and PACU recovery.'},
+  {id:'anesthesia', name:'Anesthesia provider', icon:'fa-lungs', note:'Sedation plan, administration, and monitoring.'},
+  {id:'physician',  name:'Physician',  icon:'fa-user-doctor',  note:'Performs the colonoscopy and approves discharge.'},
+  {id:'system',     name:'System (EHR)', icon:'fa-server',     note:'Kiosk consent packet, chart updates, claims, and audit trail.'}
+];
+
+/* type: process | start | end | decision | success | alert | safety | system */
+const NODES = [
+  /* ---- PATIENT ---- */
+  {id:'pt-request', lane:'patient', stage:1, type:'start', icon:'fa-calendar-plus', title:'Request appointment',
+   items:['Phone or web portal','Physician referral','Preferred date and location']},
+  {id:'pt-arrive', lane:'patient', stage:5, icon:'fa-door-open', title:'Arrive at ASC',
+   items:['Photo ID and insurance card','Responsible adult to drive home','Prep completed, NPO observed']},
+  {id:'pt-forms', lane:'patient', stage:6, icon:'fa-pen-nib', title:'Complete digital forms',
+   items:['Read each document on the kiosk','Ask questions before signing','Sign electronically']},
+  {id:'pt-procedure', lane:'patient', stage:9, icon:'fa-bed-pulse', title:'Undergo procedure',
+   items:['Positioned on left side','Sedated and monitored throughout']},
+  {id:'pt-recovery', lane:'patient', stage:10, icon:'fa-mug-hot', title:'Recover in PACU',
+   items:['Rest until alert and stable','Report pain, nausea, or bleeding']},
+  {id:'pt-discharge', lane:'patient', stage:11, icon:'fa-clipboard-list', title:'Receive discharge instructions',
+   items:['Diet, activity, and medication guidance','Warning signs and who to call','Follow-up and pathology timeline']},
+  {id:'pt-leave', lane:'patient', stage:12, type:'end', icon:'fa-flag-checkered', title:'Leave ASC with escort',
+   items:['No driving for 24 hours','Written instructions in hand']},
+
+  /* ---- FRONT DESK ---- */
+  {id:'fd-receive', lane:'frontdesk', stage:1, icon:'fa-inbox', title:'Receive appointment request',
+   items:['Log request source','Capture reason for procedure','Note referring physician']},
+  {id:'fd-search', lane:'frontdesk', stage:2, icon:'fa-magnifying-glass', title:'Search existing patient',
+   items:['Name and date of birth','Medical record number','Phone number']},
+  {id:'fd-existing', lane:'frontdesk', stage:2, type:'decision', title:'Existing patient?'},
+  {id:'fd-update', lane:'frontdesk', stage:2, icon:'fa-user-pen', title:'Update patient record',
+   items:['Confirm demographics','Confirm address and contact','Refresh emergency contact','Reconfirm SMS consent']},
+  {id:'fd-register', lane:'frontdesk', stage:2, icon:'fa-user-plus', title:'Register patient',
+   items:['Demographics','Address','Contact information','Emergency contact','SMS consent']},
+  {id:'fd-insurance', lane:'frontdesk', stage:3, icon:'fa-address-card', title:'Add insurance',
+   items:['Primary and secondary payer','Subscriber and policy number','Scan front and back of card','Confirm guarantor']},
+  {id:'fd-schedule', lane:'frontdesk', stage:4, icon:'fa-calendar-day', title:'Schedule procedure',
+   items:['Physician','Date','Time','Procedure','Room']},
+  {id:'fd-remind', lane:'frontdesk', stage:4, icon:'fa-comment-sms', title:'Send SMS & email reminder',
+   items:['Bowel prep instructions','NPO cut-off time','Arrival time','Escort requirement']},
+  {id:'fd-checkin', lane:'frontdesk', stage:5, icon:'fa-id-card-clip', title:'Check in patient',
+   items:['Verify identity','Verify insurance','Collect copay','Notify nurse']},
+  {id:'fd-checkout', lane:'frontdesk', stage:12, icon:'fa-receipt', title:'Check out patient',
+   items:['Print reports','Schedule follow-up','Collect balance','Close encounter']},
+
+  /* ---- BILLING ---- */
+  {id:'bl-verify', lane:'billing', stage:3, icon:'fa-file-shield', title:'Verify insurance',
+   items:['Verify eligibility','Verify benefits','Check deductible and coinsurance','Confirm center is in network']},
+  {id:'bl-approved', lane:'billing', stage:3, type:'decision', title:'Insurance approved?'},
+  {id:'bl-notify', lane:'billing', stage:3, type:'alert', icon:'fa-phone-volume', title:'Notify patient & update insurance',
+   items:['Explain the coverage gap','Collect corrected payer details','Offer self-pay estimate']},
+  {id:'bl-auth', lane:'billing', stage:3, icon:'fa-stamp', title:'Obtain prior authorization',
+   items:['Submit clinical documentation','Record authorization number','Track expiration date']},
+  {id:'bl-approve', lane:'billing', stage:4, type:'success', icon:'fa-circle-check', title:'Approve scheduling',
+   items:['Attach authorization to the case','Release the schedule hold','Post patient estimate']},
+
+  /* ---- NURSE ---- */
+  {id:'nr-call', lane:'nurse', stage:7, icon:'fa-bell-concierge', title:'Call patient to pre-op',
+   items:['Verify identity','Verify wristband','Verify procedure','Verify physician','Verify consent']},
+  {id:'nr-history', lane:'nurse', stage:7, icon:'fa-notes-medical', title:'Review clinical history',
+   items:['Medical history','Allergies','Current medications','Blood thinners','Weight-loss (GLP-1) medications','Previous sedation problems','NPO status']},
+  {id:'nr-fit', lane:'nurse', stage:7, type:'decision', title:'Patient fit for procedure?'},
+  {id:'nr-hold', lane:'nurse', stage:7, type:'alert', icon:'fa-triangle-exclamation', title:'Hold case & notify physician',
+   items:['Document the reason','Notify anesthesia and physician','Return the case to scheduling']},
+  {id:'nr-vitals', lane:'nurse', stage:7, icon:'fa-heart-pulse', title:'Record vitals',
+   items:['Height','Weight','BMI','Blood pressure','Pulse','Temperature','Oxygen saturation']},
+  {id:'nr-iv', lane:'nurse', stage:7, icon:'fa-syringe', title:'Start IV access',
+   items:['Insert IV','Record IV site and gauge','Start IV fluids']},
+  {id:'nr-notify', lane:'nurse', stage:7, icon:'fa-tower-broadcast', title:'Notify anesthesia',
+   items:['Hand off assessment findings','Flag airway or sedation risks']},
+  {id:'nr-room', lane:'nurse', stage:9, icon:'fa-clipboard-check', title:'Verify room checklist',
+   items:['Right patient','Right procedure','Right physician','Consent signed','Allergies reviewed']},
+  {id:'nr-monitor', lane:'nurse', stage:9, icon:'fa-wave-square', title:'Connect monitoring',
+   items:['ECG','Pulse oximeter','Blood pressure monitor','Respiratory monitor']},
+  {id:'nr-timeout', lane:'nurse', stage:9, type:'safety', icon:'fa-hand', title:'Universal time-out',
+   items:['Right patient','Right procedure','Correct site','Consent signed','Equipment ready','Specimen containers ready']},
+  {id:'nr-pacu', lane:'nurse', stage:10, icon:'fa-hand-holding-medical', title:'Receive patient in PACU',
+   items:['Handoff from anesthesia','Confirm airway and vitals','Start recovery record']},
+  {id:'nr-pacu-mon', lane:'nurse', stage:10, icon:'fa-chart-line', title:'Monitor recovery',
+   items:['Blood pressure','Pulse','Oxygen','Respiration','Pain','Bleeding','Nausea']},
+  {id:'nr-score', lane:'nurse', stage:10, type:'decision', title:'Recovery criteria met?'},
+  {id:'nr-extend', lane:'nurse', stage:10, type:'alert', icon:'fa-clock-rotate-left', title:'Extend recovery',
+   items:['Treat pain or nausea','Reassess recovery score','Escalate to physician if unchanged']},
+  {id:'nr-dc', lane:'nurse', stage:10, icon:'fa-plug-circle-check', title:'Remove IV & notify physician',
+   items:['Remove IV and document site','Record final recovery score','Notify physician for discharge']},
+
+  /* ---- ANESTHESIA ---- */
+  {id:'an-review', lane:'anesthesia', stage:8, icon:'fa-user-check', title:'Review patient',
+   items:['Airway assessment','ASA classification','Allergies','Medical history','Labs']},
+  {id:'an-consent', lane:'anesthesia', stage:8, icon:'fa-comments', title:'Explain sedation & obtain consent',
+   items:['Sedation plan','Risks, benefits, alternatives','Anesthesia consent signature']},
+  {id:'an-prep', lane:'anesthesia', stage:8, icon:'fa-prescription-bottle-medical', title:'Prepare medications',
+   items:['Draw and label sedation','Check reversal agents','Confirm emergency airway kit']},
+  {id:'an-start', lane:'anesthesia', stage:9, icon:'fa-play', title:'Begin sedation',
+   items:['Record start time','Administer oxygen','Administer IV sedation','Maintain IV fluids']},
+  {id:'an-monitor', lane:'anesthesia', stage:9, icon:'fa-display', title:'Monitor continuously',
+   items:['Blood pressure','Pulse','Respiration','SpO2','ECG']},
+  {id:'an-end', lane:'anesthesia', stage:9, icon:'fa-stop', title:'End anesthesia',
+   items:['Stop sedation','Record end time','Complete anesthesia note']},
+  {id:'an-transfer', lane:'anesthesia', stage:9, icon:'fa-truck-medical', title:'Transfer patient to PACU',
+   items:['Report to recovery nurse','Confirm airway and vitals on arrival']},
+
+  /* ---- PHYSICIAN ---- */
+  {id:'ph-begin', lane:'physician', stage:9, icon:'fa-play-circle', title:'Begin colonoscopy',
+   items:['Advance scope','Reach cecum','Assess bowel preparation']},
+  {id:'ph-inspect', lane:'physician', stage:9, icon:'fa-magnifying-glass-chart', title:'Inspect colon',
+   items:['Inspect on withdrawal','Capture images','Document findings']},
+  {id:'ph-comp', lane:'physician', stage:9, type:'decision', title:'Complication during procedure?'},
+  {id:'ph-manage', lane:'physician', stage:9, type:'alert', icon:'fa-kit-medical', title:'Manage complication',
+   items:['Control bleeding','Stabilize the patient','Escalate or transfer if needed','Record the complication']},
+  {id:'ph-therapy', lane:'physician', stage:9, icon:'fa-scissors', title:'Perform therapeutic steps',
+   items:['Remove polyps','Take biopsies','Collect specimens','Label specimens','Send specimens to pathology','Record procedure end time']},
+  {id:'ph-report', lane:'physician', stage:9, icon:'fa-file-medical', title:'Complete procedure report',
+   items:['Procedure performed','CPT and modifiers','Diagnostic indication','Procedure details','Findings','Attached images','Biopsy details','Specimen details','Impression','Recommendations','Physician signature']},
+  {id:'ph-review', lane:'physician', stage:11, icon:'fa-clipboard-question', title:'Review recovery & results',
+   items:['Recovery score and vitals','Procedure findings','Pathology pending list']},
+  {id:'ph-discharge', lane:'physician', stage:11, icon:'fa-file-signature', title:'Approve discharge',
+   items:['Medication instructions','Diet instructions','Activity restrictions','Warning signs','Follow-up recommendation','Discharge signature']},
+
+  /* ---- SYSTEM (EHR + KIOSK) ---- */
+  {id:'sy-chart', lane:'system', stage:2, type:'system', icon:'fa-database', title:'Create or update chart', tag:'EHR',
+   items:['Assign medical record number','Store consent flags','Write audit trail entry']},
+  {id:'sy-elig', lane:'system', stage:3, type:'system', icon:'fa-right-left', title:'Return eligibility response', tag:'Clearinghouse',
+   items:['270 request / 271 response','Benefit and copay detail','Authorization requirement flag']},
+  {id:'sy-sched', lane:'system', stage:4, type:'system', icon:'fa-paper-plane', title:'Publish schedule & send reminders', tag:'EHR',
+   items:['Assign room and block','Queue SMS and email','Attach prep packet']},
+  {id:'sy-kiosk', lane:'system', stage:6, type:'system', icon:'fa-tablet-screen-button', title:'Present consent packet', tag:'Patient kiosk',
+   items:['Procedure consent','Insurance authorization','HIPAA privacy notice','Advance directives','Arrival & discharge arrangement','Additional notes']},
+  {id:'sy-signed', lane:'system', stage:6, type:'decision', title:'Consent completed?'},
+  {id:'sy-store', lane:'system', stage:6, type:'system', icon:'fa-file-shield', title:'Save signed documents', tag:'Kiosk → EHR',
+   items:['Capture digital signature','Generate timestamped PDF','Attach to the encounter']},
+  {id:'sy-assess', lane:'system', stage:7, type:'system', icon:'fa-notes-medical', title:'Post assessment to chart', tag:'EHR',
+   items:['Vitals and BMI','Allergy list','Medication reconciliation','NPO attestation']},
+  {id:'sy-intra', lane:'system', stage:9, type:'system', icon:'fa-images', title:'Capture intra-op data', tag:'EHR',
+   items:['Endoscopic images','Specimen log and labels','Medication administration record','Monitoring record']},
+  {id:'sy-dc', lane:'system', stage:11, type:'system', icon:'fa-file-arrow-down', title:'Generate discharge packet', tag:'EHR',
+   items:['Printed instructions','Pathology follow-up task','Surveillance recall interval']},
+  {id:'sy-close', lane:'system', stage:12, type:'system', icon:'fa-lock', title:'Post charges & close encounter', tag:'Revenue cycle',
+   items:['CPT and ICD-10 codes','Claim to payer','Encounter locked for audit']}
+];
+
+/* kind: flow | yes | no | sys | loop */
+const EDGES = [
+  {f:'pt-request', t:'fd-receive'},
+  {f:'fd-receive', t:'fd-search'},
+  {f:'fd-search', t:'fd-existing'},
+  {f:'fd-existing', t:'fd-update', kind:'yes', label:'Yes'},
+  {f:'fd-existing', t:'fd-register', kind:'no', label:'No'},
+  {f:'fd-update', t:'fd-insurance'},
+  {f:'fd-register', t:'fd-insurance'},
+  {f:'fd-register', t:'sy-chart', kind:'sys'},
+  {f:'fd-insurance', t:'bl-verify'},
+  {f:'bl-verify', t:'sy-elig', kind:'sys'},
+  {f:'bl-verify', t:'bl-approved'},
+  {f:'bl-approved', t:'bl-notify', kind:'no', label:'No'},
+  {f:'bl-notify', t:'bl-auth'},
+  {f:'bl-auth', t:'bl-approved', kind:'loop', label:'Re-check'},
+  {f:'bl-approved', t:'bl-approve', kind:'yes', label:'Yes'},
+  {f:'bl-approve', t:'fd-schedule'},
+  {f:'fd-schedule', t:'fd-remind'},
+  {f:'fd-schedule', t:'sy-sched', kind:'sys'},
+  {f:'fd-remind', t:'pt-arrive'},
+  {f:'pt-arrive', t:'fd-checkin'},
+  {f:'fd-checkin', t:'pt-forms', label:'Kiosk'},
+  {f:'pt-forms', t:'sy-kiosk'},
+  {f:'sy-kiosk', t:'sy-signed'},
+  {f:'sy-signed', t:'sy-store', kind:'yes', label:'Yes'},
+  {f:'sy-signed', t:'sy-kiosk', kind:'loop', label:'No — resolve'},
+  {f:'sy-store', t:'nr-call'},
+  {f:'pt-forms', t:'pt-procedure'},
+  {f:'nr-call', t:'nr-history'},
+  {f:'nr-history', t:'nr-fit'},
+  {f:'nr-fit', t:'nr-vitals', kind:'yes', label:'Yes'},
+  {f:'nr-fit', t:'nr-hold', kind:'no', label:'No'},
+  {f:'nr-hold', t:'fd-schedule', kind:'loop', label:'Reschedule'},
+  {f:'nr-vitals', t:'nr-iv'},
+  {f:'nr-vitals', t:'sy-assess', kind:'sys'},
+  {f:'nr-iv', t:'nr-notify'},
+  {f:'nr-notify', t:'an-review'},
+  {f:'an-review', t:'an-consent'},
+  {f:'an-consent', t:'an-prep'},
+  {f:'an-prep', t:'nr-room'},
+  {f:'nr-room', t:'nr-monitor'},
+  {f:'nr-monitor', t:'nr-timeout'},
+  {f:'nr-timeout', t:'an-start'},
+  {f:'an-start', t:'an-monitor'},
+  {f:'an-start', t:'ph-begin'},
+  {f:'ph-begin', t:'ph-inspect'},
+  {f:'ph-inspect', t:'ph-comp'},
+  {f:'ph-comp', t:'ph-manage', kind:'no', label:'Yes'},
+  {f:'ph-manage', t:'ph-therapy', kind:'loop', label:'Stabilized'},
+  {f:'ph-comp', t:'ph-therapy', kind:'yes', label:'No'},
+  {f:'ph-therapy', t:'ph-report'},
+  {f:'ph-therapy', t:'sy-intra', kind:'sys'},
+  {f:'ph-report', t:'an-end'},
+  {f:'an-end', t:'an-transfer'},
+  {f:'an-transfer', t:'nr-pacu'},
+  {f:'pt-procedure', t:'pt-recovery'},
+  {f:'pt-recovery', t:'pt-discharge'},
+  {f:'nr-pacu', t:'nr-pacu-mon'},
+  {f:'nr-pacu-mon', t:'nr-score'},
+  {f:'nr-score', t:'nr-extend', kind:'no', label:'No'},
+  {f:'nr-extend', t:'nr-pacu-mon', kind:'loop', label:'Reassess'},
+  {f:'nr-score', t:'nr-dc', kind:'yes', label:'Yes'},
+  {f:'nr-dc', t:'ph-review'},
+  {f:'ph-review', t:'ph-discharge'},
+  {f:'ph-discharge', t:'sy-dc', kind:'sys'},
+  {f:'ph-discharge', t:'pt-discharge'},
+  {f:'pt-discharge', t:'fd-checkout'},
+  {f:'fd-checkout', t:'sy-close', kind:'sys'},
+  {f:'fd-checkout', t:'pt-leave'}
+];
+
+/* --- Section 3: procedure room phases --- */
+const PROC = [
+  {
+    code:'09.1', phase:'Room setup', role:'Nurse', icon:'fa-clipboard-check', color:'blue',
+    title:'Verify the case and prepare the room',
+    groups:[
+      {h:'Case checklist', i:'fa-list-check', check:true, items:['Right patient','Right procedure','Right physician','Consent signed','Allergies reviewed']},
+      {h:'Monitoring equipment', i:'fa-wave-square', items:['ECG','Pulse oximeter','Blood pressure monitor','Respiratory monitor']},
+      {h:'Room readiness', i:'fa-box-open', items:['Scope and processor tested','Suction and insufflation ready','Specimen containers labeled','Reversal agents at hand']}
+    ],
+    note:'Nothing proceeds until the checklist is complete. Any unresolved item returns the case to pre-op.'
+  },
+  {
+    code:'09.2', phase:'Safety pause', role:'Entire team', icon:'fa-hand', color:'red', variant:'safety',
+    title:'Universal time-out',
+    groups:[
+      {h:'Confirmed aloud by the team', i:'fa-users', check:true, items:['Right patient','Right procedure','Correct site','Consent signed','Equipment ready','Specimen containers ready']},
+      {h:'Documented', i:'fa-pen', items:['Time-out time stamped','All team members identified','Any concern raised and resolved']}
+    ],
+    note:'Every member stops what they are doing for the time-out. Sedation does not start before it is complete.'
+  },
+  {
+    code:'09.3', phase:'Sedation', role:'Anesthesia provider', icon:'fa-syringe', color:'violet',
+    title:'Start and maintain sedation',
+    groups:[
+      {h:'Administration', i:'fa-droplet', items:['Record anesthesia start time','Administer oxygen','Administer IV sedation','Maintain IV fluids']},
+      {h:'Continuous monitoring', i:'fa-heart-pulse', items:['Blood pressure','Pulse','Respiration','SpO2','ECG']},
+      {h:'Watch for', i:'fa-eye', items:['Airway obstruction or apnea','Hypotension','Oxygen desaturation','Response to reversal agents']}
+    ]
+  },
+  {
+    code:'09.4', phase:'Endoscopy', role:'Physician', icon:'fa-microscope', color:'navy',
+    title:'Perform the colonoscopy',
+    groups:[
+      {h:'Advance and assess', i:'fa-arrow-right-long', items:['Advance scope','Reach cecum','Photo-document cecal landmarks','Assess bowel preparation']},
+      {h:'Inspect and record', i:'fa-camera', items:['Inspect colon on withdrawal','Capture images','Document findings','Record withdrawal time']},
+      {h:'Therapeutic steps', i:'fa-scissors', items:['Remove polyps','Control bleeding','Take biopsies','Collect specimens']},
+      {h:'Specimens', i:'fa-vial', items:['Label each specimen at the bedside','Match labels to the specimen log','Send specimens to pathology']}
+    ],
+    gate:{
+      q:'Complication during procedure?',
+      yes:{h:'Yes', p:'Control bleeding, stabilize the patient, escalate or transfer care, and record the complication in the procedure note.'},
+      no:{h:'No', p:'Continue with therapeutic steps, complete specimen collection, and record the procedure end time.'}
+    }
+  },
+  {
+    code:'09.5', phase:'Documentation', role:'Physician', icon:'fa-file-medical', color:'blue',
+    title:'Complete the procedure report',
+    groups:[
+      {h:'Coding', i:'fa-hashtag', items:['Procedure performed','CPT code','Modifiers','Diagnostic indication']},
+      {h:'Clinical narrative', i:'fa-align-left', items:['Procedure details','Findings','Impression','Recommendations','Recorded complications']},
+      {h:'Attachments', i:'fa-paperclip', items:['Endoscopic images','Biopsy details','Specimen details','Procedure end time']},
+      {h:'Sign-off', i:'fa-signature', items:['Physician signature','Report released to the chart','Pathology follow-up task created']}
+    ]
+  },
+  {
+    code:'09.6', phase:'Handoff', role:'Anesthesia & nurse', icon:'fa-truck-medical', color:'green',
+    title:'End anesthesia and transfer to PACU',
+    groups:[
+      {h:'Anesthesia close-out', i:'fa-stop', items:['Stop sedation','Record anesthesia end time','Complete anesthesia note']},
+      {h:'Transfer report', i:'fa-comments', items:['Sedation given and response','Airway and vital sign trend','Complications and blood loss','Specimens sent and pending results']},
+      {h:'On arrival in PACU', i:'fa-bed-pulse', items:['Confirm airway and vitals','Start the recovery record','Begin recovery scoring']}
+    ],
+    note:'The case remains open until the recovery nurse accepts the handoff and documents the first set of PACU vitals.'
+  }
+];
+
+/* ============================================================
+   RENDER — SECTION 1
+   ============================================================ */
+const el = (t,c,h)=>{const n=document.createElement(t); if(c) n.className=c; if(h!=null) n.innerHTML=h; return n;};
+const COLORS = {blue:['var(--blue)','var(--blue-l)'], green:['var(--green)','var(--green-l)'],
+  red:['var(--red)','var(--red-l)'], violet:['var(--violet)','var(--violet-l)'],
+  navy:['var(--navy)','var(--navy-l)'], amber:['var(--amber)','var(--amber-l)']};
+
+function arrowSVG(){
+  return `<svg class="hl-arrow" width="26" height="34" viewBox="0 0 26 34" aria-hidden="true">
+    <line x1="13" y1="2" x2="13" y2="23"/><path d="M13 32 L7.5 21 h11 Z"/></svg>`;
+}
+
+(function renderHighLevel(){
+  const rail = document.getElementById('phaseRail');
+  PHASES.forEach(p=>{
+    const box = el('div','phase');
+    box.innerHTML = `<div class="phase__box" style="--c:${p.color}">
+        <span>${p.code}</span><h4>${p.name}</h4><p>${p.desc}</p></div>`;
+    rail.appendChild(box);
+  });
+
+  const flow = document.getElementById('hlFlow');
+  HIGH_LEVEL.forEach((s,i)=>{
+    let c='var(--blue)', cl='var(--blue-l)';
+    if(s.type==='start'){c='var(--green)'; cl='var(--green-l)';}
+    if(s.type==='end'){c='var(--navy)'; cl='var(--navy-l)';}
+    if(s.type==='focus'){c='var(--red)'; cl='var(--red-l)';}
+    const card = el('article','step'+(s.type==='start'||s.type==='end'?' step--terminal':''));
+    card.style.setProperty('--c',c); card.style.setProperty('--c-l',cl);
+    card.innerHTML = `
+      <div class="step__icon"><i class="fa-solid ${s.icon}"></i></div>
+      <div>
+        ${s.code?`<div class="step__code">${s.code}</div>`:''}
+        <h4>${s.title}</h4>
+        <p>${s.desc}</p>
+      </div>
+      <span class="step__owner">${s.owner}</span>`;
+    flow.appendChild(card);
+    if(i<HIGH_LEVEL.length-1) flow.insertAdjacentHTML('beforeend', arrowSVG());
+  });
+})();
+
+/* ============================================================
+   RENDER — SECTION 2 (SWIMLANES)
+   ============================================================ */
+const canvas = document.getElementById('canvas');
+const wires  = document.getElementById('wires');
+
+(function renderSwimlanes(){
+  /* stage ruler */
+  const ruler = document.getElementById('ruler');
+  ruler.innerHTML = `<div class="ruler__corner"><span>LANE</span><h3>Responsible role</h3></div>`;
+  STAGES.forEach((s,i)=>{
+    ruler.insertAdjacentHTML('beforeend',
+      `<div class="stage${s.intra?' stage--intra':''}">
+         <span>${String(i+1).padStart(2,'0')} · ${s.code}</span><b>${s.label}</b></div>`);
+  });
+
+  /* lanes */
+  const wrap = document.getElementById('lanes');
+  LANES.forEach(lane=>{
+    const row = el('section','lane');
+    row.style.setProperty('--c',`var(--lane-${lane.id})`);
+    const head = el('div','lane__head');
+    head.innerHTML = `<h3><i class="fa-solid ${lane.icon}"></i>${lane.name}</h3>
+      <span>SWIMLANE</span><em>${lane.note}</em>`;
+    row.appendChild(head);
+
+    const body = el('div','lane__body');
+    for(let s=1; s<=STAGES.length; s++){
+      const cell = el('div','cell');
+      NODES.filter(n=>n.lane===lane.id && n.stage===s).forEach(n=>cell.appendChild(nodeEl(n)));
+      body.appendChild(cell);
+    }
+    row.appendChild(body);
+    wrap.appendChild(row);
+  });
+})();
+
+function nodeEl(n){
+  const type = n.type || 'process';
+  const node = el('article','node node--'+type);
+  node.id = 'n-'+n.id; node.dataset.node = n.id; node.tabIndex = 0;
+  node.setAttribute('role','group');
+  node.setAttribute('aria-label',(type==='decision'?'Decision: ':'')+n.title);
+
+  if(type==='decision'){
+    node.innerHTML = `<div class="diamond"><span><i class="fa-solid fa-code-branch"></i>${n.title}</span></div>`;
+    return node;
+  }
+  const items = n.items || [];
+  node.innerHTML = `
+    <div class="node__head">
+      <div class="node__icon"><i class="fa-solid ${n.icon||'fa-circle-dot'}"></i></div>
+      <div>${n.tag?`<span class="node__tag">${n.tag}</span>`:''}
+      <h4 class="node__title">${n.title}</h4></div>
+    </div>
+    ${items.length?`
+      <button class="node__toggle" type="button" aria-expanded="true">
+        <span>${items.length} ${items.length===1?'detail':'details'}</span>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+      <ul class="node__list">${items.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`;
+  return node;
+}
+
+/* ============================================================
+   CONNECTOR ENGINE
+   ============================================================ */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const MARKERS = {flow:'#8CA5BE', yes:'#0E8A62', no:'#B3261E', sys:'#93A7BC', loop:'#B26A00'};
+
+function initDefs(){
+  const defs = document.createElementNS(SVGNS,'defs');
+  Object.entries(MARKERS).forEach(([k,color])=>{
+    const m = document.createElementNS(SVGNS,'marker');
+    m.setAttribute('id','arw-'+k); m.setAttribute('viewBox','0 0 10 10');
+    m.setAttribute('refX','8.5'); m.setAttribute('refY','5');
+    m.setAttribute('markerWidth','7'); m.setAttribute('markerHeight','7');
+    m.setAttribute('orient','auto-start-reverse');
+    const p = document.createElementNS(SVGNS,'path');
+    p.setAttribute('d','M0.5 1 L9 5 L0.5 9 Z'); p.setAttribute('fill',color);
+    m.appendChild(p); defs.appendChild(m);
+  });
+  wires.appendChild(defs);
+}
+initDefs();
+
+function boxOf(id){
+  const node = document.getElementById('n-'+id);
+  if(!node) return null;
+  let x=0, y=0, e=node;
+  while(e && e!==canvas){ x+=e.offsetLeft; y+=e.offsetTop; e=e.offsetParent; }
+  const w=node.offsetWidth, h=node.offsetHeight;
+  return {left:x, top:y, right:x+w, bottom:y+h, cx:x+w/2, cy:y+h/2, w, h};
+}
+
+function routePoints(a,b){
+  const GAP = 22;
+  if(b.left > a.right + GAP){
+    const sx=a.right, sy=a.cy, ex=b.left, ey=b.cy;
+    if(Math.abs(sy-ey) < 3) return [{x:sx,y:sy},{x:ex,y:(sy+ey)/2}];
+    const mx = sx + Math.max(26,(ex-sx)/2);
+    return [{x:sx,y:sy},{x:mx,y:sy},{x:mx,y:ey},{x:ex,y:ey}];
+  }
+  const overlapX = !(b.left > a.right - 4 || b.right < a.left + 4);
+  if(overlapX && b.top > a.bottom - 4){
+    const sx=a.cx, sy=a.bottom, ex=b.cx, ey=b.top;
+    if(Math.abs(sx-ex) < 3) return [{x:sx,y:sy},{x:ex,y:ey}];
+    const my = (sy+ey)/2;
+    return [{x:sx,y:sy},{x:sx,y:my},{x:ex,y:my},{x:ex,y:ey}];
+  }
+  if(overlapX && b.bottom < a.top + 4){
+    const sx=a.cx, sy=a.top, ex=b.cx, ey=b.bottom;
+    if(Math.abs(sx-ex) < 3) return [{x:sx,y:sy},{x:ex,y:ey}];
+    const my = (sy+ey)/2;
+    return [{x:sx,y:sy},{x:sx,y:my},{x:ex,y:my},{x:ex,y:ey}];
+  }
+  /* backward or side-by-side: leave left, travel, re-enter left */
+  const lx = Math.min(a.left,b.left) - 30;
+  return [{x:a.left,y:a.cy},{x:lx,y:a.cy},{x:lx,y:b.cy},{x:b.left,y:b.cy}];
+}
+
+function roundPath(pts,r=11){
+  const p = pts.filter((pt,i)=> i===0 || Math.abs(pt.x-pts[i-1].x)>0.5 || Math.abs(pt.y-pts[i-1].y)>0.5);
+  if(p.length<3) return `M ${p[0].x} ${p[0].y} L ${p[p.length-1].x} ${p[p.length-1].y}`;
+  let d = `M ${p[0].x} ${p[0].y}`;
+  for(let i=1;i<p.length-1;i++){
+    const prev=p[i-1], cur=p[i], next=p[i+1];
+    const d1=Math.hypot(cur.x-prev.x,cur.y-prev.y), d2=Math.hypot(next.x-cur.x,next.y-cur.y);
+    const rr=Math.min(r, d1/2, d2/2);
+    const u1={x:(cur.x-prev.x)/(d1||1), y:(cur.y-prev.y)/(d1||1)};
+    const u2={x:(next.x-cur.x)/(d2||1), y:(next.y-cur.y)/(d2||1)};
+    d += ` L ${cur.x-u1.x*rr} ${cur.y-u1.y*rr} Q ${cur.x} ${cur.y} ${cur.x+u2.x*rr} ${cur.y+u2.y*rr}`;
+  }
+  const last=p[p.length-1];
+  return d + ` L ${last.x} ${last.y}`;
+}
+
+function labelSpot(pts){
+  /* middle of the longest segment */
+  let best=null, bestLen=-1;
+  for(let i=0;i<pts.length-1;i++){
+    const len=Math.hypot(pts[i+1].x-pts[i].x, pts[i+1].y-pts[i].y);
+    if(len>bestLen){bestLen=len; best={x:(pts[i].x+pts[i+1].x)/2, y:(pts[i].y+pts[i+1].y)/2};}
+  }
+  return best;
+}
+
+function drawWires(){
+  [...wires.querySelectorAll('g.wire-group')].forEach(g=>g.remove());
+  wires.setAttribute('width', canvas.offsetWidth);
+  wires.setAttribute('height', canvas.offsetHeight);
+  wires.setAttribute('viewBox', `0 0 ${canvas.offsetWidth} ${canvas.offsetHeight}`);
+
+  EDGES.forEach((e,i)=>{
+    const a=boxOf(e.f), b=boxOf(e.t);
+    if(!a||!b) return;
+    const kind = e.kind || 'flow';
+    const pts = routePoints(a,b);
+    const g = document.createElementNS(SVGNS,'g');
+    g.setAttribute('class','wire-group');
+
+    const path = document.createElementNS(SVGNS,'path');
+    path.setAttribute('d', roundPath(pts));
+    path.setAttribute('class', 'wire' + (kind==='flow'?'':' wire--'+kind));
+    path.setAttribute('marker-end', `url(#arw-${kind})`);
+    path.dataset.edge = i;
+    g.appendChild(path);
+
+    if(e.label){
+      const sp = labelSpot(pts);
+      const lg = document.createElementNS(SVGNS,'g');
+      lg.setAttribute('class','wlabel'+(kind==='yes'?' wlabel--yes':kind==='no'?' wlabel--no':''));
+      lg.dataset.edge = i;
+      const w = e.label.length*6.4 + 16, h = 18;
+      const rect = document.createElementNS(SVGNS,'rect');
+      rect.setAttribute('x',sp.x-w/2); rect.setAttribute('y',sp.y-h/2);
+      rect.setAttribute('width',w); rect.setAttribute('height',h);
+      rect.setAttribute('rx','9');
+      const tx = document.createElementNS(SVGNS,'text');
+      tx.setAttribute('x',sp.x); tx.setAttribute('y',sp.y+.5);
+      tx.textContent = e.label;
+      lg.appendChild(rect); lg.appendChild(tx);
+      g.appendChild(lg);
+    }
+    wires.appendChild(g);
+  });
+}
+
+/* ============================================================
+   ZOOM / STICKY / FULLSCREEN
+   ============================================================ */
+const scroller = document.getElementById('scroller');
+const sizer = document.getElementById('sizer');
+const scale = document.getElementById('scale');
+let zoom = 1;
+
+function applyZoom(z){
+  zoom = Math.min(1.6, Math.max(0.4, z));
+  scale.style.transform = `scale(${zoom})`;
+  sizer.style.width  = (canvas.offsetWidth * zoom) + 'px';
+  sizer.style.height = (canvas.offsetHeight * zoom) + 'px';
+  document.getElementById('zoomVal').textContent = Math.round(zoom*100) + '%';
+  syncSticky();
+}
+function syncSticky(){
+  const x = scroller.scrollLeft / zoom;
+  const y = scroller.scrollTop / zoom;
+  document.querySelectorAll('.lane__head').forEach(h=>h.style.transform = `translateX(${x}px)`);
+  document.getElementById('ruler').style.transform = `translateY(${y}px)`;
+  document.querySelector('.ruler__corner').style.transform = `translateX(${x}px)`;
+}
+scroller.addEventListener('scroll', syncSticky, {passive:true});
+
+function refresh(){ drawWires(); applyZoom(zoom); }
+
+document.getElementById('zoomIn').onclick  = ()=>applyZoom(zoom+0.1);
+document.getElementById('zoomOut').onclick = ()=>applyZoom(zoom-0.1);
+document.getElementById('zoomReset').onclick = ()=>{applyZoom(1); toast('Zoom reset to 100%');};
+document.getElementById('zoomFit').onclick = ()=>{
+  applyZoom(scroller.clientWidth / canvas.offsetWidth);
+  toast('Fitted the full workflow to the window');
+};
+
+const workspace = document.getElementById('workspace');
+document.getElementById('fullBtn').onclick = ()=>{
+  if(document.fullscreenElement) document.exitFullscreen();
+  else workspace.requestFullscreen?.().catch(()=>toast('Full screen is blocked by the browser'));
+};
+document.addEventListener('fullscreenchange', ()=>{
+  const on = !!document.fullscreenElement;
+  const b = document.getElementById('fullBtn');
+  b.innerHTML = on ? '<i class="fa-solid fa-compress"></i>Exit full screen'
+                   : '<i class="fa-solid fa-expand"></i>Full screen';
+  setTimeout(refresh, 120);
+});
+
+/* Shift + wheel pans sideways */
+scroller.addEventListener('wheel', e=>{
+  if(e.shiftKey){ scroller.scrollLeft += e.deltaY; e.preventDefault(); }
+}, {passive:false});
+
+/* ============================================================
+   EXPAND / COLLAPSE
+   ============================================================ */
+canvas.addEventListener('click', e=>{
+  const t = e.target.closest('.node__toggle');
+  if(!t) return;
+  const node = t.closest('.node');
+  node.classList.toggle('is-closed');
+  t.setAttribute('aria-expanded', String(!node.classList.contains('is-closed')));
+  refresh();
+});
+function setAll(closed){
+  document.querySelectorAll('.node').forEach(n=>{
+    n.classList.toggle('is-closed', closed);
+    const t = n.querySelector('.node__toggle');
+    if(t) t.setAttribute('aria-expanded', String(!closed));
+  });
+  refresh();
+}
+document.getElementById('expandAll').onclick = ()=>{setAll(false); toast('All step details expanded');};
+document.getElementById('collapseAll').onclick = ()=>{setAll(true); toast('Step details collapsed to titles');};
+
+/* ============================================================
+   TRACE MODE
+   ============================================================ */
+const adjOut = {}, adjIn = {};
+EDGES.forEach((e,i)=>{
+  (adjOut[e.f] = adjOut[e.f]||[]).push({to:e.t, i});
+  (adjIn[e.t]  = adjIn[e.t] ||[]).push({to:e.f, i});
+});
+let traceOn = false;
+
+function walk(start, map){
+  const seenN = new Set([start]), seenE = new Set(), q = [start];
+  while(q.length){
+    const cur = q.shift();
+    (map[cur]||[]).forEach(({to,i})=>{
+      seenE.add(i);
+      if(!seenN.has(to)){ seenN.add(to); q.push(to); }
+    });
+  }
+  return {nodes:seenN, edges:seenE};
+}
+function trace(id){
+  const down = walk(id, adjOut), up = walk(id, adjIn);
+  const nodes = new Set([...down.nodes, ...up.nodes]);
+  const edges = new Set([...down.edges, ...up.edges]);
+  canvas.classList.add('is-tracing');
+  document.querySelectorAll('.node').forEach(n=>{
+    n.classList.toggle('is-lit', nodes.has(n.dataset.node));
+    n.classList.toggle('is-focus', n.dataset.node===id);
+  });
+  wires.querySelectorAll('path.wire, g.wlabel').forEach(p=>{
+    p.classList.toggle('is-lit', edges.has(+p.dataset.edge));
+  });
+  document.getElementById('clearTrace').classList.remove('is-hidden');
+  const label = NODES.find(n=>n.id===id)?.title || 'step';
+  document.getElementById('wsHint').textContent =
+    `Tracing “${label}” — ${nodes.size} connected steps highlighted. Select another step to re-trace.`;
+}
+function clearTrace(){
+  canvas.classList.remove('is-tracing');
+  document.querySelectorAll('.is-lit,.is-focus').forEach(n=>n.classList.remove('is-lit','is-focus'));
+  document.getElementById('clearTrace').classList.add('is-hidden');
+  document.getElementById('wsHint').textContent =
+    'Scroll sideways to move through the stages. Select a step to trace everything upstream and downstream of it.';
+}
+canvas.addEventListener('click', e=>{
+  if(e.target.closest('.node__toggle')) return;
+  const node = e.target.closest('.node');
+  if(!node) return;
+  if(node.classList.contains('is-focus')) clearTrace();
+  else trace(node.dataset.node);
+});
+canvas.addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const node = e.target.closest('.node');
+  if(node && !e.target.closest('.node__toggle')){ e.preventDefault(); trace(node.dataset.node); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') clearTrace(); });
+document.getElementById('clearTrace').onclick = clearTrace;
+document.getElementById('traceBtn').onclick = ()=>{
+  toast('Select any step in the diagram to trace its full path');
+  document.getElementById('sec-swimlane').scrollIntoView({behavior:'smooth', block:'start'});
+};
+
+/* ============================================================
+   RENDER — SECTION 3
+   ============================================================ */
+(function renderProcedure(){
+  const root = document.getElementById('proc');
+  PROC.forEach(p=>{
+    const [c,cl] = COLORS[p.color] || COLORS.blue;
+    const sec = el('section','pphase');
+    sec.style.setProperty('--c',c); sec.style.setProperty('--c-l',cl);
+
+    const groups = p.groups.map(g=>`
+      <div class="pgroup${g.check?' pgroup--check':''}">
+        <h5><i class="fa-solid ${g.i}"></i>${g.h}</h5>
+        <ul>${g.items.map(x=>`<li>${x}</li>`).join('')}</ul>
+      </div>`).join('');
+
+    const gate = p.gate ? `
+      <div class="pnote" style="display:block">
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px">
+          <i class="fa-solid fa-code-branch"></i>
+          <b style="font-size:13px">Decision gate — ${p.gate.q}</b>
+        </div>
+        <div class="branch">
+          <div class="branch__opt branch__opt--yes"><h6>If yes</h6><p>${p.gate.yes.p}</p></div>
+          <div class="branch__opt branch__opt--no"><h6>If no</h6><p>${p.gate.no.p}</p></div>
+        </div>
+      </div>` : '';
+
+    const note = p.note ? `<div class="pnote"><i class="fa-solid fa-circle-info"></i><span>${p.note}</span></div>` : '';
+
+    sec.innerHTML = `
+      <div class="pphase__rail">
+        <div class="pphase__dot"><i class="fa-solid ${p.icon}"></i></div>
+        <div class="pphase__meta"><span>${p.code}</span><b>${p.phase}</b></div>
+      </div>
+      <div class="pcard${p.variant==='safety'?' pcard--safety':''}">
+        <div class="pcard__head">
+          <h4><i class="fa-solid ${p.icon}"></i>${p.title}</h4>
+          <span class="pcard__role">${p.role}</span>
+        </div>
+        <div class="pcard__body">${groups}${gate}${note}</div>
+      </div>`;
+    root.appendChild(sec);
+  });
+})();
+
+/* ============================================================
+   OUTPUT + TOAST
+   ============================================================ */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('is-on'), 2600);
+}
+function printFlow(msg){
+  const z = zoom;
+  clearTrace(); setAll(false); applyZoom(1);
+  toast(msg);
+  setTimeout(()=>{ window.print(); applyZoom(z); }, 420);
+}
+document.getElementById('printBtn').onclick = ()=>printFlow('Opening the print dialog — A3 landscape fits the swimlanes best');
+document.getElementById('pdfBtn').onclick   = ()=>printFlow('In the dialog, choose “Save as PDF” as the destination');
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+function boot(){ refresh(); }
+window.addEventListener('load', ()=>{ boot(); setTimeout(boot, 400); });
+window.addEventListener('resize', ()=>{ clearTimeout(window.__rt); window.__rt = setTimeout(refresh, 150); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>setTimeout(refresh,60));
+new ResizeObserver(()=>{ clearTimeout(window.__ro); window.__ro = setTimeout(()=>{drawWires(); applyZoom(zoom);}, 120); })
+  .observe(canvas);
+boot();
+</script>
+</body>
+</html>
